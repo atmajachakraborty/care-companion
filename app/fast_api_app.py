@@ -13,6 +13,7 @@
 # limitations under the License.
 
 import contextlib
+import logging as std_logging
 import os
 from collections.abc import AsyncIterator
 
@@ -39,9 +40,21 @@ load_dotenv()
 setup_telemetry()
 # Must run before get_fast_api_app to set the tracer provider resource.
 setup_agent_engine_telemetry()
-_, project_id = google.auth.default()
-logging_client = google_cloud_logging.Client()
-logger = logging_client.logger(__name__)
+gcp_logging_available = False
+if os.getenv("INTEGRATION_TEST") != "TRUE" and os.getenv("GOOGLE_APPLICATION_CREDENTIALS"):
+    try:
+        _, project_id = google.auth.default()
+        logging_client = google_cloud_logging.Client()
+        logger = logging_client.logger(__name__)
+        gcp_logging_available = True
+    except Exception:
+        pass
+
+if not gcp_logging_available:
+    std_logging.basicConfig(level=std_logging.INFO)
+    logger = std_logging.getLogger(__name__)
+
+
 allow_origins = (
     os.getenv("ALLOW_ORIGINS", "").split(",") if os.getenv("ALLOW_ORIGINS") else None
 )
@@ -104,7 +117,10 @@ def collect_feedback(feedback: Feedback) -> dict[str, str]:
     Returns:
         Success message
     """
-    logger.log_struct(feedback.model_dump(), severity="INFO")
+    if gcp_logging_available:
+        logger.log_struct(feedback.model_dump(), severity="INFO")
+    else:
+        logger.info(f"Feedback: {feedback.model_dump()}")
     return {"status": "success"}
 
 
