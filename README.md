@@ -159,8 +159,17 @@ Check:   Playground shows "⚠️ I'm sorry, but your request contained content
 
 > ⚠️ **NEVER push `.env` to GitHub. Your API key will be exposed publicly.**
 
----
-
 ## Assets
 
-![Architecture Diagram](assets/architecture_diagram.png)
+- **Project Cover Banner**:
+  ![Cover Page Banner](assets/cover_page_banner.png)
+
+- **Workflow/Architecture Diagram**:
+  ![Architecture Diagram](assets/architecture_diagram.png)
+
+---
+
+## Demo Script
+
+The spoken narration script to guide a walkthrough/presentation of the project is available in [DEMO_SCRIPT.txt](DEMO_SCRIPT.txt).
+
